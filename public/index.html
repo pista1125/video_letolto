@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Videó letöltő</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Videó letöltő</h1>
+      <p class="sub">YouTube-videó vagy csak a hangja, néhány kattintással.</p>
+    </header>
+
+    <div id="setupWarning" class="alert" hidden></div>
+
+    <form id="urlForm" class="card row">
+      <input id="url" type="url" placeholder="Illeszd be a YouTube-linket…" required autocomplete="off">
+      <button id="fetchBtn" type="submit">Betöltés</button>
+    </form>
+
+    <p id="error" class="error" hidden></p>
+
+    <section id="details" class="card" hidden>
+      <div class="video">
+        <img id="thumb" alt="">
+        <div>
+          <h2 id="title"></h2>
+          <p id="meta" class="muted"></p>
+        </div>
+      </div>
+
+      <div class="options">
+        <div class="seg" role="radiogroup" aria-label="Mód">
+          <label><input type="radio" name="mode" value="video" checked><span>Videó (MP4)</span></label>
+          <label><input type="radio" name="mode" value="audio"><span>Csak hang</span></label>
+        </div>
+
+        <label class="field" id="qualityField">Felbontás
+          <select id="quality"></select>
+        </label>
+
+        <label class="field" id="audioField" hidden>Formátum
+          <select id="audioFormat">
+            <option value="mp3">MP3</option>
+            <option value="m4a">M4A (AAC)</option>
+            <option value="opus">Opus</option>
+          </select>
+        </label>
+
+        <button id="downloadBtn" type="button" class="primary">Letöltés</button>
+      </div>
+    </section>
+
+    <section id="jobs"></section>
+
+    <footer class="muted">
+      Csak olyan tartalmat tölts le, amelyhez jogod van (saját feltöltés, szabad licenc, engedély).
+    </footer>
+  </main>
+
+  <template id="jobTpl">
+    <div class="card job">
+      <div class="job-head">
+        <span class="job-title"></span>
+        <span class="job-status"></span>
+      </div>
+      <div class="bar"><div class="fill"></div></div>
+      <div class="job-foot">
+        <span class="job-info muted"></span>
+        <a class="job-save" hidden>Mentés</a>
+      </div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

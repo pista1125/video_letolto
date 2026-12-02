@@ -1,0 +1,27 @@
+{
+  "name": "video_letolto",
+  "version": "0.1.0",
+  "description": "Böngészőben futó YouTube videó- és hangletöltő (yt-dlp + FFmpeg)",
+  "main": "server.js",
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "start": "node server.js",
+    "build": "node scripts/build-exe.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pista1125/video_letolto.git"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6"
+  }
+}
