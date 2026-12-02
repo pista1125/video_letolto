@@ -1,6 +1,6 @@
 {
   "name": "video_letolto",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Böngészőben futó YouTube videó- és hangletöltő (yt-dlp + FFmpeg)",
   "main": "server.js",
   "scripts": {
