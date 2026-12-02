@@ -4,17 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Videó letöltő</title>
+  <script>
+    // téma alkalmazása még a megjelenítés előtt (villanás elkerülése)
+    try {
+      const th = localStorage.getItem('theme');
+      if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
+    } catch (e) { /* tárhely nem elérhető */ }
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="wrap">
     <header class="top">
       <div>
-        <h1>Videó letöltő</h1>
-        <p class="sub">YouTube-videó, lejátszási lista vagy csatorna – videóként vagy csak a hangja.</p>
+        <h1 data-i18n="app.title">Videó letöltő</h1>
+        <p class="sub" data-i18n="app.sub"></p>
       </div>
-      <button id="settingsBtn" type="button" class="icon-btn" aria-expanded="false" aria-controls="settings" title="Beállítások">
-<span aria-hidden="true">⚙</span> Beállítások
+      <button id="settingsBtn" type="button" class="icon-btn" aria-expanded="false" aria-controls="settings">
+        <span aria-hidden="true">⚙</span> <span data-i18n="settings.btn">Beállítások</span>
       </button>
     </header>
 
@@ -22,33 +29,59 @@
 
     <!-- Beállítások -->
     <section id="settings" class="card" hidden>
-      <h2>Beállítások</h2>
+      <h2 data-i18n="settings.title"></h2>
       <div class="settings-grid">
-        <label class="field">Egyszerre futó letöltések
+        <label class="field"><span data-i18n="settings.lang"></span>
+          <select id="setLang">
+            <option value="hu">Magyar</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="settings.theme"></span>
+          <select id="setTheme">
+            <option value="system" data-i18n="theme.system"></option>
+            <option value="light" data-i18n="theme.light"></option>
+            <option value="dark" data-i18n="theme.dark"></option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="settings.concurrency"></span>
           <select id="setConcurrency">
             <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
           </select>
         </label>
-        <label class="check"><input id="setAutoSave" type="checkbox"> A kész fájlok automatikus mentése</label>
       </div>
-      <label class="field">Fájlnév-sablon
+      <div class="settings-checks">
+        <label class="check"><input id="setAutoSave" type="checkbox"> <span data-i18n="settings.autoSave"></span></label>
+        <label class="check"><input id="setClipboard" type="checkbox"> <span data-i18n="settings.clipboard"></span></label>
+      </div>
+      <label class="field"><span data-i18n="settings.template"></span>
         <input id="setTemplate" type="text" maxlength="200" spellcheck="false">
       </label>
-      <div class="chips" id="tokenChips">
-        <button type="button" data-token="{cím}">{cím}</button>
-        <button type="button" data-token="{feltöltő}">{feltöltő}</button>
-        <button type="button" data-token="{dátum}">{dátum}</button>
-        <button type="button" data-token="{sorszám}">{sorszám}</button>
-        <button type="button" data-token="{azonosító}">{azonosító}</button>
+      <div class="chips" id="tokenChips"></div>
+      <p class="muted small"><span data-i18n="settings.example"></span> <span id="templatePreview"></span></p>
+      <div class="ytdlp-row small">
+        <span class="muted" data-i18n="settings.ytdlp"></span> <code id="ytdlpVersion">…</code>
+        <button id="ytdlpUpdateBtn" type="button" data-i18n="settings.ytdlpUpdate"></button>
+        <span id="ytdlpMsg" class="muted"></span>
       </div>
-      <p class="muted small">Példa: <span id="templatePreview"></span></p>
     </section>
+
+    <!-- Vágólapon talált link -->
+    <div id="clipBanner" class="clip-banner" hidden>
+      <span class="muted" data-i18n="clip.found"></span>
+      <span id="clipUrl" class="clip-url"></span>
+      <span class="btn-group">
+        <button id="clipLoadBtn" type="button" class="primary small-btn" data-i18n="clip.load"></button>
+        <button id="clipDismissBtn" type="button" class="small-btn" data-i18n="clip.dismiss"></button>
+      </span>
+    </div>
 
     <!-- Link megadása -->
     <form id="urlForm" class="card">
       <div class="row">
-        <textarea id="url" rows="1" placeholder="Illeszd be a linket… (több link: soronként egy)" required autocomplete="off" spellcheck="false"></textarea>
-        <button id="fetchBtn" type="submit" class="primary">Betöltés</button>
+        <textarea id="url" rows="1" data-i18n-placeholder="url.placeholder" required autocomplete="off" spellcheck="false"></textarea>
+        <button id="pasteBtn" type="button" data-i18n="url.paste"></button>
+        <button id="fetchBtn" type="submit" class="primary" data-i18n="url.load"></button>
       </div>
     </form>
 
@@ -61,7 +94,7 @@
           <h2 id="selTitle"></h2>
           <p id="selMeta" class="muted"></p>
         </div>
-        <button id="playlistOffer" type="button" class="link-btn" hidden>A teljes lejátszási lista betöltése →</button>
+        <button id="playlistOffer" type="button" class="link-btn" data-i18n="sel.playlistOffer" hidden></button>
       </div>
 
       <div id="hero" class="video" hidden>
@@ -78,16 +111,16 @@
       </div>
 
       <div class="options">
-        <div class="seg" role="radiogroup" aria-label="Mód">
-          <label><input type="radio" name="mode" value="video" checked><span>Videó (MP4)</span></label>
-          <label><input type="radio" name="mode" value="audio"><span>Csak hang</span></label>
+        <div class="seg" role="radiogroup" data-i18n-aria="mode.label">
+          <label><input type="radio" name="mode" value="video" checked><span data-i18n="mode.video"></span></label>
+          <label><input type="radio" name="mode" value="audio"><span data-i18n="mode.audio"></span></label>
         </div>
 
-        <label class="field" id="qualityField">Felbontás
+        <label class="field" id="qualityField"><span data-i18n="quality"></span>
           <select id="quality"></select>
         </label>
 
-        <label class="field" id="audioField" hidden>Formátum
+        <label class="field" id="audioField" hidden><span data-i18n="format"></span>
           <select id="audioFormat">
             <option value="mp3">MP3</option>
             <option value="m4a">M4A (AAC)</option>
@@ -97,29 +130,43 @@
       </div>
 
       <div class="subs">
-        <label class="check"><input id="subsEnabled" type="checkbox"> Feliratok letöltése</label>
-        <div id="subsOptions" class="subs-options" hidden>
-          <label class="field">Nyelvek
+        <label class="check"><input id="subsEnabled" type="checkbox"> <span data-i18n="subs.enable"></span></label>
+        <div id="subsOptions" class="sub-options" hidden>
+          <label class="field"><span data-i18n="subs.langs"></span>
             <input id="subsLangs" type="text" placeholder="hu,en" spellcheck="false">
           </label>
-          <label class="check"><input id="subsAuto" type="checkbox"> Automatikus (gépi) feliratok is</label>
-          <label class="check" id="subsEmbedField"><input id="subsEmbed" type="checkbox"> Beágyazás a videóba (különben külön .srt fájl)</label>
+          <label class="check"><input id="subsAuto" type="checkbox"> <span data-i18n="subs.auto"></span></label>
+          <label class="check" id="subsEmbedField"><input id="subsEmbed" type="checkbox"> <span data-i18n="subs.embed"></span></label>
           <p id="subsAvailable" class="muted small"></p>
         </div>
       </div>
 
+      <div class="subs" id="cutBox" hidden>
+        <label class="check"><input id="cutEnabled" type="checkbox"> <span data-i18n="cut.enable"></span></label>
+        <div id="cutOptions" class="sub-options" hidden>
+          <label class="field"><span data-i18n="cut.start"></span>
+            <input id="cutStart" type="text" inputmode="numeric" placeholder="0:00" spellcheck="false">
+          </label>
+          <label class="field"><span data-i18n="cut.end"></span>
+            <input id="cutEnd" type="text" inputmode="numeric" spellcheck="false">
+          </label>
+          <p class="muted small" data-i18n="cut.hint"></p>
+          <p id="cutError" class="error small" hidden></p>
+        </div>
+      </div>
+
       <div class="actions">
-        <button id="downloadBtn" type="button" class="primary">Letöltés</button>
+        <button id="downloadBtn" type="button" class="primary" data-i18n="download"></button>
       </div>
     </section>
 
     <!-- Letöltési sor -->
     <section id="jobsSection" class="card" hidden>
       <div class="section-head">
-        <h2>Letöltések <span id="jobsSummary" class="muted small"></span></h2>
+        <h2><span data-i18n="jobs.title"></span> <span id="jobsSummary" class="muted small"></span></h2>
         <div class="btn-group">
-          <button id="saveAllBtn" type="button">Összes mentése</button>
-          <button id="clearJobsBtn" type="button">Befejezettek törlése</button>
+          <button id="saveAllBtn" type="button" data-i18n="jobs.saveAll"></button>
+          <button id="clearJobsBtn" type="button" data-i18n="jobs.clear"></button>
         </div>
       </div>
       <ul id="jobList" class="jobs"></ul>
@@ -128,20 +175,19 @@
     <!-- Előzmények -->
     <section class="card">
       <details id="historyBox">
-        <summary><h2>Előzmények <span id="historyCount" class="muted small"></span></h2></summary>
+        <summary><h2><span data-i18n="history.title"></span> <span id="historyCount" class="muted small"></span></h2></summary>
         <div class="section-head history-tools">
-          <span class="muted small">Az előzmények csak hivatkozások; a fájlok 1 óra után törlődnek a szerverről.</span>
-          <button id="clearHistoryBtn" type="button">Előzmények törlése</button>
+          <span class="muted small" data-i18n="history.note"></span>
+          <button id="clearHistoryBtn" type="button" data-i18n="history.clear"></button>
         </div>
         <ul id="historyList" class="history"></ul>
       </details>
     </section>
 
-    <footer class="muted">
-      Csak olyan tartalmat tölts le, amelyhez jogod van (saját feltöltés, szabad licenc, engedély).
-    </footer>
+    <footer class="muted" data-i18n="footer"></footer>
   </main>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ const { spawn } = require('child_process');
 const tools = require('./lib/tools');
 const store = require('./lib/store');
 const { JobManager, lastError } = require('./lib/jobs');
+const { normalizeCut } = require('./lib/cut');
 
 const BASE_PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -54,9 +55,20 @@ function baseArgs() {
   return args;
 }
 
+// Hibaválasz: a `code` alapján a felület a saját nyelvén jeleníti meg az üzenetet.
+function fail(res, status, code, message) {
+  res.status(status).json({ error: message, code });
+}
+
+function codedError(code, message) {
+  const err = new Error(message);
+  err.code = code;
+  return err;
+}
+
 function runYtDlp(args) {
   return new Promise((resolve, reject) => {
-    if (!env.ytdlp) return reject(new Error('A yt-dlp nem érhető el.'));
+    if (!env.ytdlp) return reject(codedError('NO_YTDLP', 'A yt-dlp nem érhető el.'));
     const p = spawn(env.ytdlp, args, { windowsHide: true });
     let out = '';
     let err = '';
@@ -101,7 +113,7 @@ async function playlistInfo(target) {
       thumbnail: `https://i.ytimg.com/vi/${e.id}/mqdefault.jpg`,
       uploader: e.uploader || e.channel || null,
     }));
-  if (!entries.length) throw new Error('A listában nem található letölthető videó.');
+  if (!entries.length) throw codedError('PLAYLIST_EMPTY', 'A listában nem található letölthető videó.');
   const total = info.playlist_count || entries.length;
   return {
     kind: 'playlist',
@@ -126,6 +138,9 @@ const jobs = new JobManager({
       title: job.title,
       url: job.url,
       mode: o.mode,
+      quality: o.quality,
+      audioFormat: o.audioFormat,
+      cut: o.cut || null,
       format: o.mode === 'audio' ? o.audioFormat.toUpperCase() : `MP4 ${o.quality === 'best' ? 'legjobb' : `${o.quality}p`}`,
       fileName: job.files[0],
       finishedAt: Date.now(),
@@ -174,18 +189,18 @@ function createApp() {
   // videó / lista adatai
   app.get('/api/info', async (req, res) => {
     const u = parseUrl(req.query.url);
-    if (!u) return res.status(400).json({ error: 'Érvénytelen YouTube-link.' });
+    if (!u) return fail(res, 400, 'INVALID_URL', 'Érvénytelen YouTube-link.');
     try {
       const target = classify(u);
       res.json(target.kind === 'playlist' ? await playlistInfo(target) : await videoInfo(target));
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      fail(res, 500, err.code || null, err.message);
     }
   });
 
   // letöltések indítása (egy vagy több elem)
   app.post('/api/download', (req, res) => {
-    if (!env.ytdlp) return res.status(503).json({ error: 'A yt-dlp nem érhető el.' });
+    if (!env.ytdlp) return fail(res, 503, 'NO_YTDLP', 'A yt-dlp nem érhető el.');
     const items = Array.isArray(req.body.items) ? req.body.items.slice(0, PLAYLIST_LIMIT) : [];
     const valid = items
       .map((it) => ({ u: parseUrl(it && it.url), it }))
@@ -195,10 +210,17 @@ function createApp() {
         title: typeof it.title === 'string' ? it.title.slice(0, 300) : null,
         index: Number.isInteger(it.index) ? it.index : null,
       }));
-    if (!valid.length) return res.status(400).json({ error: 'Nincs érvényes letöltendő elem.' });
+    if (!valid.length) return fail(res, 400, 'NO_ITEMS', 'Nincs érvényes letöltendő elem.');
+
+    let cut;
+    try {
+      cut = normalizeCut(req.body.options && req.body.options.cut);
+    } catch (err) {
+      return fail(res, 400, err.code, err.message);
+    }
 
     const s = store.sanitizeSettings(req.body.options, store.getSettings());
-    const options = { mode: s.mode, quality: s.quality, audioFormat: s.audioFormat, subs: s.subs, template: s.template };
+    const options = { mode: s.mode, quality: s.quality, audioFormat: s.audioFormat, subs: s.subs, template: s.template, cut };
     const ids = valid.map((it) => jobs.add(it, options).id);
     jobs.pump();
     res.json({ ids });
@@ -225,7 +247,7 @@ function createApp() {
   app.get('/api/file/:id/:idx', (req, res) => {
     const job = jobs.get(req.params.id);
     const file = job && job.status === 'done' ? jobs.filePath(job, Number(req.params.idx)) : null;
-    if (!file || !fs.existsSync(file)) return res.status(404).json({ error: 'A fájl nem található (lehet, hogy már törlődött).' });
+    if (!file || !fs.existsSync(file)) return fail(res, 404, 'FILE_GONE', 'A fájl nem található (lehet, hogy már törlődött).');
     res.download(file, path.basename(file));
   });
 
@@ -236,6 +258,27 @@ function createApp() {
   app.delete('/api/jobs', (req, res) => {
     jobs.removeFinished();
     res.status(204).end();
+  });
+
+  // yt-dlp verzió és kézi frissítés
+  app.get('/api/ytdlp', async (req, res) => {
+    try {
+      res.json({ version: (await runYtDlp(['--version'])).trim() });
+    } catch (err) {
+      fail(res, 500, err.code || null, err.message);
+    }
+  });
+
+  let updating = null;
+  app.post('/api/ytdlp/update', async (req, res) => {
+    try {
+      updating = updating || runYtDlp(['-U']).finally(() => { updating = null; });
+      const out = await updating;
+      const message = out.trim().split(/\r?\n/).pop() || '';
+      res.json({ version: (await runYtDlp(['--version'])).trim(), message });
+    } catch (err) {
+      fail(res, 500, err.code || null, err.message);
+    }
   });
 
   // előzmények

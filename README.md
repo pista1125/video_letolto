@@ -41,7 +41,11 @@ Környezeti változók: `PORT` (alapértelmezés: 3000), `HOST` (alapértelmezé
 - Több link egyszerre (soronként egy)
 - Letöltési sor állítható párhuzamossággal, megszakítással
 - Feliratok: a videóba ágyazva vagy külön `.srt` fájlként, gépi feliratokkal is
-- Fájlnév-sablon: `{cím}`, `{feltöltő}`, `{dátum}`, `{sorszám}`, `{azonosító}`
+- Vágás: csak egy részlet letöltése (kezdő- és végpont, pl. `1:30` – `2:45`)
+- Fájlnév-sablon: `{cím}`, `{feltöltő}`, `{dátum}`, `{sorszám}`, `{azonosító}` (angolul: `{title}`, `{uploader}`, `{date}`, `{index}`, `{id}`)
+- Magyar és angol felület; rendszer szerinti, világos vagy sötét téma
+- Vágólap-figyelés (felajánlja a vágólapra másolt YouTube-linket) és „Beillesztés” gomb
+- yt-dlp verzió kijelzése és frissítése a beállításokból
 - Letöltési előzmények; a beállítások megmaradnak (`settings.json`, `history.json` az adatmappában)
 - Élő folyamatjelző; a kész fájlt a böngésző menti le (automatikusan vagy gombbal)
 - A szerveren tárolt ideiglenes fájlok 1 óra után, illetve újraindításkor törlődnek

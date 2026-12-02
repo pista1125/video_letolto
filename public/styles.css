@@ -13,16 +13,28 @@
   --radius: 12px;
 }
 
+/* sötét téma: rendszer szerint (ha nincs kényszerítve világos), vagy kézzel kiválasztva */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #111317;
     --card: #1b1e24;
     --text: #e8eaed;
     --muted: #9aa1ac;
     --border: #2c3038;
     --hover: #23272e;
+    color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+  --bg: #111317;
+  --card: #1b1e24;
+  --text: #e8eaed;
+  --muted: #9aa1ac;
+  --border: #2c3038;
+  --hover: #23272e;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 
@@ -135,9 +147,27 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
 .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .subs { margin-top: 16px; }
-.subs-options { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; margin-top: 10px; padding-left: 24px; }
-.subs-options .field input { width: 140px; }
-.subs-options p { flex-basis: 100%; margin: 0; }
+.sub-options { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; margin-top: 10px; padding-left: 24px; }
+.sub-options .field input { width: 140px; }
+#cutOptions .field input { width: 110px; }
+.sub-options p { flex-basis: 100%; margin: 0; }
+.sub-options .error { margin: 0; }
+
+/* beállítások – kiegészítők */
+.settings-checks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.ytdlp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.ytdlp-row button { font-size: 13px; padding: 4px 10px; }
+
+/* vágólap-sáv */
+.clip-banner {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  background: var(--card); border: 1px dashed var(--accent); border-radius: var(--radius);
+  padding: 10px 16px; margin-bottom: 16px; font-size: 14px;
+}
+.clip-url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+button.small-btn { font-size: 13px; padding: 4px 12px; }
+
+.job-badge { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; margin-left: 6px; font-weight: normal; }
 
 .actions { display: flex; justify-content: flex-end; margin-top: 16px; }
 
@@ -195,6 +225,8 @@ details[open] summary::before { content: '▾ '; }
 .error { color: var(--err); margin: 0 0 16px; white-space: pre-line; }
 
 footer { font-size: 13px; margin-top: 32px; text-align: center; }
+code { background: var(--bg); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+.error.small { font-size: 13px; }
 
 @media (max-width: 560px) {
   .top { flex-direction: column; }
