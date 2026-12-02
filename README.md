@@ -37,7 +37,13 @@ Környezeti változók: `PORT` (alapértelmezés: 3000), `HOST` (alapértelmezé
 
 - Videó MP4-ben, választható felbontással (360p – 4K)
 - Csak hang: MP3, M4A vagy Opus, beágyazott metaadatokkal és borítóképpel
-- Élő folyamatjelző; a kész fájlt a böngésző menti le
+- Lejátszási listák és csatornák (max. 300 videó), kijelölhető elemekkel
+- Több link egyszerre (soronként egy)
+- Letöltési sor állítható párhuzamossággal, megszakítással
+- Feliratok: a videóba ágyazva vagy külön `.srt` fájlként, gépi feliratokkal is
+- Fájlnév-sablon: `{cím}`, `{feltöltő}`, `{dátum}`, `{sorszám}`, `{azonosító}`
+- Letöltési előzmények; a beállítások megmaradnak (`settings.json`, `history.json` az adatmappában)
+- Élő folyamatjelző; a kész fájlt a böngésző menti le (automatikusan vagy gombbal)
 - A szerveren tárolt ideiglenes fájlok 1 óra után, illetve újraindításkor törlődnek
 
 > Csak olyan tartalmat tölts le, amelyhez jogod van (saját feltöltés, szabad licenc, engedély).

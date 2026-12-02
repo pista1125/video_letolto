@@ -3,3 +3,5 @@ downloads/
 dist/
 bin/*
 !bin/.gitkeep
+settings.json
+history.json

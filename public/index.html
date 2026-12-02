@@ -8,27 +8,73 @@
 </head>
 <body>
   <main class="wrap">
-    <header>
-      <h1>Videó letöltő</h1>
-      <p class="sub">YouTube-videó vagy csak a hangja, néhány kattintással.</p>
+    <header class="top">
+      <div>
+        <h1>Videó letöltő</h1>
+        <p class="sub">YouTube-videó, lejátszási lista vagy csatorna – videóként vagy csak a hangja.</p>
+      </div>
+      <button id="settingsBtn" type="button" class="icon-btn" aria-expanded="false" aria-controls="settings" title="Beállítások">
+<span aria-hidden="true">⚙</span> Beállítások
+      </button>
     </header>
 
     <div id="setupWarning" class="alert" hidden></div>
 
-    <form id="urlForm" class="card row">
-      <input id="url" type="url" placeholder="Illeszd be a YouTube-linket…" required autocomplete="off">
-      <button id="fetchBtn" type="submit">Betöltés</button>
+    <!-- Beállítások -->
+    <section id="settings" class="card" hidden>
+      <h2>Beállítások</h2>
+      <div class="settings-grid">
+        <label class="field">Egyszerre futó letöltések
+          <select id="setConcurrency">
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+        </label>
+        <label class="check"><input id="setAutoSave" type="checkbox"> A kész fájlok automatikus mentése</label>
+      </div>
+      <label class="field">Fájlnév-sablon
+        <input id="setTemplate" type="text" maxlength="200" spellcheck="false">
+      </label>
+      <div class="chips" id="tokenChips">
+        <button type="button" data-token="{cím}">{cím}</button>
+        <button type="button" data-token="{feltöltő}">{feltöltő}</button>
+        <button type="button" data-token="{dátum}">{dátum}</button>
+        <button type="button" data-token="{sorszám}">{sorszám}</button>
+        <button type="button" data-token="{azonosító}">{azonosító}</button>
+      </div>
+      <p class="muted small">Példa: <span id="templatePreview"></span></p>
+    </section>
+
+    <!-- Link megadása -->
+    <form id="urlForm" class="card">
+      <div class="row">
+        <textarea id="url" rows="1" placeholder="Illeszd be a linket… (több link: soronként egy)" required autocomplete="off" spellcheck="false"></textarea>
+        <button id="fetchBtn" type="submit" class="primary">Betöltés</button>
+      </div>
     </form>
 
-    <p id="error" class="error" hidden></p>
+    <div id="error" class="error" hidden></div>
 
-    <section id="details" class="card" hidden>
-      <div class="video">
-        <img id="thumb" alt="">
-        <div>
-          <h2 id="title"></h2>
-          <p id="meta" class="muted"></p>
+    <!-- Kiválasztott videó(k) -->
+    <section id="selection" class="card" hidden>
+      <div class="sel-head">
+        <div class="sel-titles">
+          <h2 id="selTitle"></h2>
+          <p id="selMeta" class="muted"></p>
         </div>
+        <button id="playlistOffer" type="button" class="link-btn" hidden>A teljes lejátszási lista betöltése →</button>
+      </div>
+
+      <div id="hero" class="video" hidden>
+        <img id="heroThumb" alt="">
+        <div>
+          <p id="heroUploader" class="muted"></p>
+          <p id="heroDuration" class="muted"></p>
+        </div>
+      </div>
+
+      <div id="listWrap" hidden>
+        <label class="check select-all"><input id="selectAll" type="checkbox" checked> <span id="selectCount"></span></label>
+        <ul id="entryList" class="entries"></ul>
       </div>
 
       <div class="options">
@@ -48,31 +94,53 @@
             <option value="opus">Opus</option>
           </select>
         </label>
+      </div>
 
+      <div class="subs">
+        <label class="check"><input id="subsEnabled" type="checkbox"> Feliratok letöltése</label>
+        <div id="subsOptions" class="subs-options" hidden>
+          <label class="field">Nyelvek
+            <input id="subsLangs" type="text" placeholder="hu,en" spellcheck="false">
+          </label>
+          <label class="check"><input id="subsAuto" type="checkbox"> Automatikus (gépi) feliratok is</label>
+          <label class="check" id="subsEmbedField"><input id="subsEmbed" type="checkbox"> Beágyazás a videóba (különben külön .srt fájl)</label>
+          <p id="subsAvailable" class="muted small"></p>
+        </div>
+      </div>
+
+      <div class="actions">
         <button id="downloadBtn" type="button" class="primary">Letöltés</button>
       </div>
     </section>
 
-    <section id="jobs"></section>
+    <!-- Letöltési sor -->
+    <section id="jobsSection" class="card" hidden>
+      <div class="section-head">
+        <h2>Letöltések <span id="jobsSummary" class="muted small"></span></h2>
+        <div class="btn-group">
+          <button id="saveAllBtn" type="button">Összes mentése</button>
+          <button id="clearJobsBtn" type="button">Befejezettek törlése</button>
+        </div>
+      </div>
+      <ul id="jobList" class="jobs"></ul>
+    </section>
+
+    <!-- Előzmények -->
+    <section class="card">
+      <details id="historyBox">
+        <summary><h2>Előzmények <span id="historyCount" class="muted small"></span></h2></summary>
+        <div class="section-head history-tools">
+          <span class="muted small">Az előzmények csak hivatkozások; a fájlok 1 óra után törlődnek a szerverről.</span>
+          <button id="clearHistoryBtn" type="button">Előzmények törlése</button>
+        </div>
+        <ul id="historyList" class="history"></ul>
+      </details>
+    </section>
 
     <footer class="muted">
       Csak olyan tartalmat tölts le, amelyhez jogod van (saját feltöltés, szabad licenc, engedély).
     </footer>
   </main>
-
-  <template id="jobTpl">
-    <div class="card job">
-      <div class="job-head">
-        <span class="job-title"></span>
-        <span class="job-status"></span>
-      </div>
-      <div class="bar"><div class="fill"></div></div>
-      <div class="job-foot">
-        <span class="job-info muted"></span>
-        <a class="job-save" hidden>Mentés</a>
-      </div>
-    </div>
-  </template>
 
   <script src="app.js"></script>
 </body>
